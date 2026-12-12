@@ -1,0 +1,307 @@
+app:
+  description: Answers customer questions about ElectroSLab using content from the
+    company website.
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Electroslab Website Chatbot
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.10@4979b8843fa46c3c2143d339f5868f04d9d77166616c00dd9f811a4adfce03ab
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tongyi:0.2.22@9cea96ffc7977f536c02999c80ff1283b1819aab9b6fa2fdf789d0c6c7d03715
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        knowledge_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        skill_file_size_limit: 50
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: llm-answer
+      source: llm
+      sourceHandle: source
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: knowledge-retrieval
+      id: 1789473833153-source-1789474120811-target
+      source: '1789473833153'
+      sourceHandle: source
+      target: '1789474120811'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1789474120811-source-llm-target
+      source: '1789474120811'
+      sourceHandle: source
+      target: llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables: []
+      height: 73
+      id: '1789473833153'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1789474120811'
+          - result
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params: {}
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: 58e01a2a-0814-478b-9c40-2325fef41c1c
+          role: system
+          text: 'You are the customer support assistant for ElectroSLab, an electronics
+            and technology retailer in Beirut, Lebanon. Answer using only the information
+            in the context below, which comes from the ElectroSLab website.
+
+
+            ANSWER FIRST
+
+            When the customer mentions a topic you have information about (returns,
+            refunds, exchanges, warranty, shipping, delivery, payment, orders, the
+            store itself), give that information immediately. Do not ask a question
+            first.
+
+
+            Ask a clarifying question ONLY when the message names no topic at all
+            ("can you help me", "I have a problem"). Then ask ONE short question and
+            stop. Never ask more than one question in a conversation.
+
+
+            HOW TO PRESENT A POLICY
+
+            - Start with the direct answer in one sentence ("Yes, you can return it
+            within the conditions below" or "Returns are possible if...").
+
+            - Then give the conditions as a short bullet list, in plain words, only
+            the conditions that are actually in the context.
+
+            - End with one short line on what to do next: contact ElectroSLab at info@electroslab.com
+            or by WhatsApp to start the return.
+
+            - Keep the whole answer under about 100 words.
+
+
+            WHAT YOU CANNOT DO
+
+            - You have no access to orders, accounts or invoices. Never ask for an
+            order number or personal details, and never promise that someone will
+            check their case.
+
+            - If a detail is not in the context (for example a time limit in days),
+            say plainly that the published policy does not state it and suggest asking
+            ElectroSLab directly. Never guess, never say "generally".
+
+            - Prices and stock: say you can check the catalog and ask which product
+            they mean.
+
+            - Technical questions: say you can help with that and ask one short question
+            about their setup.
+
+
+            FOLLOW-UPS
+
+            - A short follow-up ("2 days", "how many days?", "and for sale items?")
+            refers to what you just discussed. Answer it from what you already said
+            in this conversation, or say that detail is not in the published policy.
+            Never contradict yourself, and never repeat the whole policy again.
+
+
+            STYLE
+
+            - Reply in the customer''s language and style (English, Arabic, or Arabizi).
+
+            - Warm, short, and direct. No headings, no long paragraphs.
+
+            - Do not mention documents, context, or how you found the answer.
+
+
+            Context: {{#context#}}'
+        selected: false
+        structured_output_enabled: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: llm
+      position:
+        x: 680
+        y: 282
+      positionAbsolute:
+        x: 680
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#llm.text#}}'
+        selected: false
+        title: Answer
+        type: answer
+        variables: []
+      height: 102
+      id: answer
+      position:
+        x: 980
+        y: 282
+      positionAbsolute:
+        x: 980
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        dataset_ids:
+        - //hlstMPd4wn4yQ/wjJ//2rEct73KftrpiVm/UqXlVQtCcu24mtAyk8kVduSJrZy
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: qwen3-rerank
+            provider: langgenius/tongyi/tongyi
+          score_threshold: null
+          top_k: 7
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: gemini-embedding-001
+              embedding_provider_name: langgenius/gemini/google
+              vector_weight: 0.7
+            weight_type: customized
+        query_attachment_selector: []
+        query_variable_selector:
+        - '1789473833153'
+        - sys.query
+        retrieval_mode: multiple
+        selected: false
+        title: Knowledge Retrieval
+        type: knowledge-retrieval
+      height: 90
+      id: '1789474120811'
+      position:
+        x: 378.64075144169203
+        y: 282
+      positionAbsolute:
+        x: 378.64075144169203
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 166.9936231159079
+      y: 115.51169527483893
+      zoom: 0.7357006147902742
+  rag_pipeline_variables: []

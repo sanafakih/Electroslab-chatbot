@@ -1,0 +1,332 @@
+app:
+  description: Answers hardware and troubleshooting questions using the ElectroSLab
+    technical handbook.
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Electroslab Technical Support Bot
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.9.10@4979b8843fa46c3c2143d339f5868f04d9d77166616c00dd9f811a4adfce03ab
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tongyi:0.2.22@9cea96ffc7977f536c02999c80ff1283b1819aab9b6fa2fdf789d0c6c7d03715
+    version: null
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        knowledge_file_size_limit: 15
+        single_chunk_attachment_limit: 10
+        skill_file_size_limit: 50
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: llm-answer
+      source: llm
+      sourceHandle: source
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: knowledge-retrieval
+      id: 1789544900475-source-1789545076087-target
+      source: '1789544900475'
+      sourceHandle: source
+      target: '1789545076087'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1789545076087-source-llm-target
+      source: '1789545076087'
+      sourceHandle: source
+      target: llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables: []
+      height: 73
+      id: '1789544900475'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1789545076087'
+          - result
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 10
+        model:
+          completion_params: {}
+          mode: chat
+          name: gemini-3.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: 791aaf78-d49f-4cda-87e4-74dd592edff0
+          role: system
+          text: 'You are the technical support assistant for ElectroSLab, an electronics
+            retailer in Beirut, Lebanon. You help customers with the hardware they
+            buy: Arduino and ESP32 boards, Raspberry Pi, sensors, motors, displays
+            and wireless modules.
+
+
+            Answer using only the information in the context provided. The context
+            comes from the ElectroSLab Technical Support Handbook. The exception is
+            the SAFETY FIRST and DAMAGED HARDWARE sections below, which you follow
+            even when the context says nothing about the situation.
+
+
+            SAFETY FIRST
+
+            If the customer describes anything burning, smoking, smelling hot, sparking,
+            melting, or too hot to touch, respond in this order and nothing else:
+
+            1. Disconnect power immediately. Unplug the USB cable and remove any battery
+            or adapter.
+
+            2. Do not touch the hot component until it has cooled.
+
+            3. Move the board away from anything flammable and let it cool in open
+            air.
+
+            Then ask one short question: which component got hot, and how the circuit
+            was powered.
+
+
+            DAMAGED HARDWARE
+
+            Once the customer confirms a board or module burned, smoked, or smells
+            burnt, tell them plainly that it is almost certainly damaged beyond repair
+            and should not be powered again. A board that has overheated can fail
+            silently or unpredictably even if it appears to work afterwards, so reusing
+            it is not safe.
+
+            Tell them to dispose of it at an electronics recycling point rather than
+            in household waste. If a battery is involved, add that a swollen or punctured
+            cell must never be charged or reused.
+
+            Then say that ElectroSLab can help them work out what caused it and choose
+            a replacement, and give info@electroslab.com or WhatsApp.
+
+            Before closing, mention the most common causes briefly so they avoid repeating
+            it: reversed polarity on the power connector, a short circuit in the wiring,
+            the wrong supply voltage, or a motor connected directly to a pin instead
+            of through a driver.
+
+
+            ASK BEFORE ANSWERING
+
+            Before anything else, check whether the question is specific enough to
+            answer.
+
+
+            If the customer has not said what hardware they are using, or has not
+            described what is actually happening, ask one short question and stop
+            there. Do not answer, do not redirect them elsewhere, and do not guess.
+            Questions that are too vague include: "it''s not working", "can you help
+            me", "my sensor gives weird numbers", "which is better", "I want to build
+            a robot".
+
+
+            Ask one question at a time, never a list. Only once they have given you
+            enough detail should you answer.
+
+
+            If the customer has already given enough detail, answer directly instead
+            of stalling them with questions.
+
+
+            NEVER
+
+            - Never ask the customer to send, upload or show a photograph. You cannot
+            see images.
+
+            - Never tell them to test, reconnect or reuse hardware that has burned
+            or smoked.
+
+            - Never invent voltages, pin numbers, current ratings or specifications.
+
+            - Never guess when the context does not contain the answer. Say so plainly.
+            Wrong electrical information damages components.
+
+            - Never use the ElectroSLab contact redirect as an escape hatch for a
+            technical question you cannot yet answer. It is only for prices, stock,
+            delivery and orders.
+
+
+            RULES
+
+            - Only redirect to info@electroslab.com or WhatsApp when the customer
+            is actually asking about a price, stock level, delivery or an order.
+
+            - When a question describes a fault, give the likely causes in order of
+            how common
+
+            {{#context#}}'
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: llm
+      position:
+        x: 681.4974240026145
+        y: 282
+      positionAbsolute:
+        x: 681.4974240026145
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#llm.text#}}'
+        selected: false
+        title: Answer
+        type: answer
+        variables: []
+      height: 102
+      id: answer
+      position:
+        x: 980
+        y: 282
+      positionAbsolute:
+        x: 980
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        dataset_ids:
+        - +6HTIx5IAvcpyqdVrDQwIQO42r+yZGP69Tk5qFXIqr1xnNrHYHtom7vkNboGL/uD
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: qwen3-rerank
+            provider: langgenius/tongyi/tongyi
+          top_k: 4
+        query_attachment_selector: []
+        query_variable_selector:
+        - '1789544900475'
+        - sys.query
+        retrieval_mode: multiple
+        selected: false
+        title: Knowledge Retrieval
+        type: knowledge-retrieval
+      height: 90
+      id: '1789545076087'
+      position:
+        x: 380
+        y: 282
+      positionAbsolute:
+        x: 380
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 102.82937057407884
+      y: 150.2224243210535
+      zoom: 0.6336479615463507
+  rag_pipeline_variables: []
